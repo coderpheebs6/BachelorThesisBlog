@@ -791,6 +791,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .highlight-pink { color: #f1a7c5 !important; }
 .highlight-blue { color: #8ed8ff !important; }
 .highlight-green { color: #d8f36a !important; }
+.highlight-gray { color: #c4c1b5 !important; }
 .highlight-none { margin-left: auto; color: var(--muted) !important; font-size: 1rem !important; }
 .highlight-none:hover { color: var(--lime) !important; }
 .rich-text-editor {
