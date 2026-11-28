@@ -39,6 +39,14 @@ function richTextEscape(value) {
 
 const richTextTags = new Set(["H1", "H2", "H3", "H4", "P", "BR", "STRONG", "B", "EM", "I", "U", "MARK", "SPAN", "UL", "OL", "LI", "CODE", "TABLE", "THEAD", "TBODY", "TR", "TH", "TD"]);
 const richTextColorPattern = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\))$/i;
+// Text colours from the toolbar (grey and blue, both readable on the dark background).
+// Any other text colour is dropped, so pasted text never ends up unreadable.
+const richTextTextColors = new Map([["rgb(181, 179, 168)", "#b5b3a8"], ["rgb(142, 197, 255)", "#8ec5ff"]]);
+function richTextTextColor(node) {
+  const probe = document.createElement("span");
+  probe.style.color = node.getAttribute("color") || node.style.color || "";
+  return richTextTextColors.get(probe.style.color) || "";
+}
 // Languages a code block can be set to (value = highlight.js name).
 const richTextCodeLanguages = [
   ["plaintext", "Plain text"], ["javascript", "JavaScript"], ["typescript", "TypeScript"],
@@ -92,14 +100,15 @@ function sanitizeRichText(value) {
     }
     const color = node.style.backgroundColor;
     const safeColor = richTextColorPattern.test(color);
-    if (!richTextTags.has(node.tagName)) {
-      const contents = [...node.childNodes].map(clean).join("");
-      return safeColor ? `<span style="background-color:${color};color:#171714">${contents}</span>` : contents;
-    }
-    if (node.tagName === "BR") return "<br>";
+    const textColor = richTextTextColor(node);
     const style = safeColor
       ? ` style="background-color:${color};color:#171714"`
-      : "";
+      : textColor ? ` style="color:${textColor}"` : "";
+    if (!richTextTags.has(node.tagName)) {
+      const contents = [...node.childNodes].map(clean).join("");
+      return style ? `<span${style}>${contents}</span>` : contents;
+    }
+    if (node.tagName === "BR") return "<br>";
     return `<${node.tagName.toLowerCase()}${style}>${[...node.childNodes].map(clean).join("")}</${node.tagName.toLowerCase()}>`;
   };
   return [...template.content.childNodes].map(clean).join("");
