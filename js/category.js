@@ -216,16 +216,16 @@ async function renderArticle() {
         <div id="edit-post-body" class="rich-text-editor" contenteditable="true" role="textbox" aria-multiline="true">${sanitizeRichText(post.body)}</div>
       </div>
       <label for="edit-post-conclusion">KEY TAKEAWAY <span class="optional">(optional)</span></label>
-      <textarea id="edit-post-conclusion" rows="5" maxlength="500">${escapeHTML(post.conclusion || "")}</textarea>
+      <textarea id="edit-post-conclusion" rows="5" maxlength="1000">${escapeHTML(post.conclusion || "")}</textarea>
       <label for="edit-post-ai">AI USE <span class="optional">(optional)</span></label>
-      <textarea id="edit-post-ai" rows="4" maxlength="500">${escapeHTML(post.ai_usage || "")}</textarea>
+      <textarea id="edit-post-ai" rows="4" maxlength="1000">${escapeHTML(post.ai_usage || "")}</textarea>
       <div class="article-edit-form-actions"><button class="submit-button" type="submit">SAVE CHANGES <span>↗</span></button><button id="cancel-post-edit-button" class="text-button" type="button">CANCEL</button></div>
       <p id="post-edit-message" class="form-message" aria-live="polite"></p>
     </form>` : ""}
     <div class="article-body">${sanitizeRichText(post.body)}</div>
     ${mediaAttachmentsMarkup(post)}
-    ${post.conclusion ? `<aside class="article-takeaway"><span class="takeaway-icon" aria-hidden="true"></span><div class="takeaway-copy"><span class="eyebrow">KEY TAKEAWAY</span><p>${escapeHTML(post.conclusion)}</p></div></aside>` : ""}
-    ${post.ai_usage ? `<aside class="article-ai"><span class="ai-icon" aria-hidden="true">✦</span><div><span class="eyebrow">AI USE</span><p>${escapeHTML(post.ai_usage)}</p></div></aside>` : ""}
+    ${post.conclusion ? `<aside class="article-takeaway"><span class="takeaway-icon" aria-hidden="true"></span><div class="takeaway-copy"><span class="eyebrow">KEY TAKEAWAY</span>${noteTextMarkup(post.conclusion)}</div></aside>` : ""}
+    ${post.ai_usage ? `<aside class="article-ai"><span class="ai-icon" aria-hidden="true">✦</span><div><span class="eyebrow">AI USE</span>${noteTextMarkup(post.ai_usage)}</div></aside>` : ""}
     ${linkAttachmentsMarkup(post)}
     ${isDraft ? "" : `<nav class="article-end" aria-label="More notes">
       <a class="article-end-link" href="${escapeHTML(post.category[0] || "ux")}.html"><span class="eyebrow">KEEP READING</span><strong>More ${escapeHTML(({ ux: "UX", design: "Design", code: "Development" })[post.category[0]] || categoryLabel(post.category[0] || "ux"))} notes</strong><span class="article-end-arrow">↗</span></a>
@@ -242,6 +242,8 @@ async function renderArticle() {
     const editMessage = document.getElementById("post-edit-message");
     const editBody = document.getElementById("edit-post-body");
     setupRichTextToolbar(document.querySelector(".article-rich-text-toolbar"), editBody);
+    setupBulletTextarea(document.getElementById("edit-post-conclusion"));
+    setupBulletTextarea(document.getElementById("edit-post-ai"));
     editButton.addEventListener("click", () => {
       editForm.hidden = false;
       editButton.hidden = true;

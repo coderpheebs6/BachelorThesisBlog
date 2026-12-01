@@ -2020,3 +2020,11 @@ a.pill-cta:hover .pill-cta-icon { transform: translateX(3px); }
 @media (max-width: 560px) {
   .rich-image[data-size="medium"], .rich-image[data-size="small"] { width: 100%; }
 }
+
+/* Key takeaway / AI use text: paragraphs and bullet points */
+.note-text > * { margin: 10px 0 0; }
+.note-text ul { padding-left: 1.2em; list-style: disc; }
+.note-text li { margin-top: 4px; }
+.note-text li::marker { color: currentColor; opacity: .7; }
+.article-takeaway .note-text { font-size: 1.1rem; }
+.article-ai .note-text { font-size: 1.05rem; }

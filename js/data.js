@@ -165,6 +165,58 @@ function setupRichTextToolbar(toolbar, editor) {
   // Code blocks, inline code and tables (js/rich-blocks.js).
   window.setupRichBlocks?.(toolbar, editor);
 }
+// Key takeaway / AI use: plain text where a line starting with "- ", "* " or "• "
+// becomes a bullet point; other lines stay paragraphs (single line breaks kept).
+const noteBulletPattern = /^\s*[-*•]\s+/;
+function noteTextMarkup(value) {
+  const lines = String(value || "").replace(/\r\n?/g, "\n").split("\n");
+  const blocks = [];
+  let list = null;
+  let paragraph = null;
+  for (const line of lines) {
+    if (noteBulletPattern.test(line)) {
+      paragraph = null;
+      if (!list) blocks.push(list = { type: "ul", items: [] });
+      list.items.push(line.replace(noteBulletPattern, ""));
+    } else if (!line.trim()) {
+      list = paragraph = null;
+    } else {
+      list = null;
+      if (!paragraph) blocks.push(paragraph = { type: "p", items: [] });
+      paragraph.items.push(line);
+    }
+  }
+  const html = blocks.map(block => block.type === "ul"
+    ? `<ul>${block.items.map(item => `<li>${richTextEscape(item)}</li>`).join("")}</ul>`
+    : `<p>${block.items.map(richTextEscape).join("<br>")}</p>`).join("");
+  return `<div class="note-text">${html}</div>`;
+}
+// In the textarea, Enter on a bullet line starts the next bullet;
+// Enter on an empty bullet ends the list.
+function setupBulletTextarea(textarea) {
+  if (!textarea || textarea.dataset.bullets) return;
+  textarea.dataset.bullets = "true";
+  textarea.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    const { value, selectionStart, selectionEnd } = textarea;
+    if (selectionStart !== selectionEnd) return;
+    const lineStart = value.lastIndexOf("\n", selectionStart - 1) + 1;
+    const line = value.slice(lineStart, selectionStart);
+    const marker = line.match(noteBulletPattern)?.[0];
+    if (!marker) return;
+    event.preventDefault();
+    if (!line.slice(marker.length).trim()) {
+      textarea.setRangeText("", lineStart, selectionStart, "end");
+    } else {
+      const next = "\n" + marker;
+      if (textarea.maxLength > 0 && value.length + next.length > textarea.maxLength) return;
+      textarea.setRangeText(next, selectionStart, selectionEnd, "end");
+    }
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+window.noteTextMarkup = noteTextMarkup;
+window.setupBulletTextarea = setupBulletTextarea;
 window.richTextCodeLanguages = richTextCodeLanguages;
 window.sanitizeRichText = sanitizeRichText;
 window.richTextPlainText = richTextPlainText;

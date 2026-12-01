@@ -27,6 +27,8 @@ const previewDate = document.getElementById("preview-date");
 const previewBody = document.getElementById("preview-body");
 const previewTakeaway = document.getElementById("preview-takeaway");
 const previewAi = document.getElementById("preview-ai");
+setupBulletTextarea(document.getElementById("conclusion"));
+setupBulletTextarea(document.getElementById("ai-usage"));
 const noteFormLabel = document.getElementById("note-form-label");
 const noteSubmitButton = document.getElementById("note-submit-button");
 const categoryPicker = document.getElementById("category");
@@ -398,11 +400,11 @@ function openPreview(post) {
   previewLinks.hidden = !links.length;
   previewTakeaway.hidden = !post.conclusion;
   previewTakeaway.innerHTML = post.conclusion
-    ? `<span class="takeaway-icon" aria-hidden="true"></span><div><strong>KEY TAKEAWAY</strong><p>${escapeHTML(post.conclusion)}</p></div>`
+    ? `<span class="takeaway-icon" aria-hidden="true"></span><div><strong>KEY TAKEAWAY</strong>${noteTextMarkup(post.conclusion)}</div>`
     : "";
   previewAi.hidden = !post.ai_usage;
   previewAi.innerHTML = post.ai_usage
-    ? `<span class="ai-icon" aria-hidden="true">✦</span><div><span class="eyebrow">AI USE</span><p>${escapeHTML(post.ai_usage)}</p></div>`
+    ? `<span class="ai-icon" aria-hidden="true">✦</span><div><span class="eyebrow">AI USE</span>${noteTextMarkup(post.ai_usage)}</div>`
     : "";
   previewModal.classList.add("is-open");
   previewModal.setAttribute("aria-hidden", "false");
