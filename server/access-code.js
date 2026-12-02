@@ -14,8 +14,22 @@ function hashAccessCode(code) {
   return `scrypt$${salt}$${hash}`;
 }
 
+// Accepts the value as pasted into a host's settings: with or without the
+// "ACCESS_CODE_HASH=" prefix, quotes or surrounding spaces.
+function normalizeStoredHash(storedHash) {
+  return String(storedHash || "")
+    .trim()
+    .replace(/^ACCESS_CODE_HASH\s*=\s*/, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
+}
+
+function isValidStoredHash(storedHash) {
+  return /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$/.test(normalizeStoredHash(storedHash));
+}
+
 function verifyAccessCode(code, storedHash) {
-  const [scheme, salt, hash] = String(storedHash || "").split("$");
+  const [scheme, salt, hash] = normalizeStoredHash(storedHash).split("$");
   if (scheme !== "scrypt" || !salt || !hash) return false;
   const expected = Buffer.from(hash, "hex");
   const actual = crypto.scryptSync(String(code), salt, expected.length);
@@ -42,4 +56,4 @@ function isValidSessionToken(token, secret) {
   return Number(parts[1]) > Date.now();
 }
 
-module.exports = { hashAccessCode, verifyAccessCode, createSessionToken, isValidSessionToken };
+module.exports = { hashAccessCode, verifyAccessCode, isValidStoredHash, createSessionToken, isValidSessionToken };

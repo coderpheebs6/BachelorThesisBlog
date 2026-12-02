@@ -12,6 +12,7 @@ const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const {
   verifyAccessCode,
+  isValidStoredHash,
   createSessionToken,
   isValidSessionToken
 } = require("./access-code");
@@ -30,6 +31,14 @@ const missing = Object.entries({ SUPABASE_SECRET_KEY, ACCESS_CODE_HASH, SESSION_
   .map(([name]) => name);
 if (missing.length) {
   console.error(`Missing environment variables: ${missing.join(", ")}`);
+  process.exit(1);
+}
+if (!isValidStoredHash(ACCESS_CODE_HASH)) {
+  // Only the shape is reported, never the value.
+  console.error(
+    "ACCESS_CODE_HASH is not valid: it should look like scrypt$<32 hex>$<64 hex>. " +
+    "Run `npm run hash-code` and paste only the part after ACCESS_CODE_HASH=."
+  );
   process.exit(1);
 }
 if (SESSION_SECRET.length < 32) {
