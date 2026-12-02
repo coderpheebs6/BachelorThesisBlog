@@ -918,7 +918,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .team-post-status.is-published { color: var(--lime); }
 .team-post-status.is-draft { color: var(--blue); }
 .team-post-status.is-shared-draft { color: var(--lime); }
-.team-post-actions { display: flex; justify-content: flex-end; gap: 16px; align-items: center; padding-top: 14px; border-top: 1px solid var(--line); flex-shrink: 0; }
+.team-post-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 16px; align-items: center; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); flex-shrink: 0; }
+.team-post-actions .text-button { padding: 0; font-size: .82rem; }
 .cancel-edit-button { justify-self: start; }
 .profile-form { width: 100%; border-top: 1px solid var(--line); padding: 28px 0 0; margin: 42px 0 58px; display: grid; gap: 10px; }
 .profile-form[hidden], .profile-card[hidden] { display: none; }
