@@ -3,7 +3,9 @@ const path = require("node:path");
 
 module.exports = defineConfig({
   root: "frontend",
-  base: "/BachelorThesisBlog/",
+  base: "/",
+  // During `npm run dev`, API calls go to the Node server (`npm run server`).
+  server: { proxy: { "/api": "http://localhost:3000" } },
   publicDir: path.resolve(__dirname, "js"),
   build: {
     rollupOptions: {

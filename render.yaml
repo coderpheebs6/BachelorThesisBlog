@@ -1,0 +1,20 @@
+# Render blueprint: one Node web service that builds the site and runs server/index.js.
+services:
+  - type: web
+    name: bachelor-thesis-blog
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        value: https://xddphuxfcucmjokcpkex.supabase.co
+      - key: SUPABASE_SECRET_KEY
+        sync: false # Supabase → Project Settings → API Keys → secret key
+      - key: ACCESS_CODE_HASH
+        sync: false # output of `npm run hash-code`
+      - key: SESSION_SECRET
+        generateValue: true

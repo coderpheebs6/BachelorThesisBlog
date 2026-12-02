@@ -24,12 +24,39 @@ npm run build
 
 ## Teamomgeving
 
-### Leraren-toegang
+### Leraren-toegang (Node.js-server)
 
-In Supabase open je **SQL Editor** en voer je de inhoud van
-`supabase/migrations/20261121101700_add_site_access_gate.sql` uit.
-Pas daarna de tijdelijke website opnieuw via GitHub Pages. De lerarencode wordt
-alleen als salted hash opgeslagen en verschijnt niet als leesbare tekst in de sitebron.
+De site draait op een Node.js-server (`server/index.js`, Express) in plaats van
+GitHub Pages. De toegangscode wordt **op de server** gecontroleerd:
+
+- Na de juiste code zet de server een ondertekende `HttpOnly`-cookie (7 dagen).
+  Die kan niet vanuit de browser nagemaakt worden.
+- Alle pagina's behalve `access.html` en `team.html` sturen bezoekers zonder
+  geldige cookie naar het codeformulier.
+- Bezoekers lezen posts via `/api/posts`; de server haalt ze uit Supabase met de
+  geheime sleutel. De database zelf is niet meer leesbaar met de publieke sleutel.
+- Maximaal 10 codepogingen per 15 minuten per IP-adres.
+- Beveiligingsheaders via Helmet (Content-Security-Policy, geen framing, …).
+- De code staat nergens in de repo: alleen een scrypt-hash in de
+  omgevingsvariabele `ACCESS_CODE_HASH` op de server.
+
+**Online zetten (Render, gratis):**
+
+1. Maak een nieuwe toegangscode-hash: `npm run hash-code`.
+2. Kopieer in Supabase **Project Settings → API Keys** de *secret* key.
+3. Op [Render](https://render.com): **New → Blueprint**, kies deze repo.
+   `render.yaml` maakt de service aan. Vul `ACCESS_CODE_HASH` en
+   `SUPABASE_SECRET_KEY` in; `SESSION_SECRET` wordt automatisch gemaakt.
+4. Test de Render-URL: zonder code word je naar het codeformulier gestuurd.
+5. Voer daarna in Supabase **SQL Editor**
+   `supabase/migrations/20261202120000_lock_anonymous_reads.sql` uit.
+6. Zet GitHub Pages uit (repo **Settings → Pages**).
+
+**Lokaal met de server:** kopieer `.env.example` naar `.env`, vul de waarden in,
+en start `npm run build && npm run server` (http://localhost:3000). Met
+`npm run dev` naast `npm run server` gaan `/api`-calls via de Vite-proxy.
+
+Iedereen die zich aanmeldt opnieuw laten inloggen: verander `SESSION_SECRET`.
 
 De publieke website is alleen-lezen. Teamleden voegen posts toe via `team.html`.
 De teamomgeving gebruikt Supabase Auth en een centrale `posts`-tabel, zodat nieuwe
@@ -68,7 +95,7 @@ using (true);
 
 3. Maak in Supabase voor elk teamlid een account via **Authentication → Users**.
 4. Vul de project-URL en de `anon` key in bovenaan `js/data.js`.
-5. Publiceer opnieuw naar GitHub Pages. Bezoekers gebruiken de gewone site;
+5. Deploy opnieuw (zie hierboven). Bezoekers gebruiken de gewone site;
    teamleden openen `team.html`.
 
 ### Drafts, profielen en conclusies

@@ -228,6 +228,25 @@ window.fieldnotesData = {
   async getPosts(includeDeleted = false) {
     if (!supabaseClient) return [];
 
+    // Visitors without a team login read the published posts through the Node server
+    // (it checks the access-code cookie). The database is not readable for them directly.
+    const teamSession = await this.getSession();
+    if (!teamSession && !includeDeleted) {
+      const response = await fetch("/api/posts", { credentials: "same-origin", headers: { Accept: "application/json" } });
+      if (response.status === 401) {
+        const returnUrl = window.location.pathname + window.location.search + window.location.hash;
+        window.location.replace(`/access.html?return=${encodeURIComponent(returnUrl)}`);
+        return [];
+      }
+      if (!response.ok) throw new Error("Posts are temporarily unavailable.");
+      const { posts } = await response.json();
+      return posts.map(post => ({
+        ...post,
+        category: normalizeCategories(post.category),
+        attachments: normalizeAttachments(post)
+      }));
+    }
+
     let postsQuery = supabaseClient
       .from("posts")
       .select("id, category, sub_category, title, body, conclusion, ai_usage, attachment_type, attachment_url, attachments, author_id, date, deleted_at");
@@ -245,8 +264,7 @@ window.fieldnotesData = {
     if (error) throw error;
 
     let posts = (data || []).map(post => ({ ...post, attachments: normalizeAttachments(post) }));
-    const session = await this.getSession();
-    if (session && !includeDeleted) {
+    if (teamSession && !includeDeleted) {
       const sharedDrafts = (await this.getDrafts()).filter(draft => draft.is_shared);
       posts = [
         ...posts,
